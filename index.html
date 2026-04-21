@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Lịch Sử - Lưu Tiến Trình & Đảo Đáp Án</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 90vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.8em;
+        }
+        .progress-text {
+            text-align: center;
+            color: #7f8c8d;
+            font-weight: bold;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+        }
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            color: #1a252f;
+        }
+        .options {
+            list-style-type: none;
+            padding: 0;
+        }
+        .options li {
+            margin-bottom: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        .options li:hover {
+            background-color: #f8f9fa;
+        }
+        .options label {
+            cursor: pointer;
+            display: flex;
+            align-items: baseline;
+            padding: 12px 15px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .options input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+        .option-letter {
+            font-weight: bold;
+            margin-right: 8px;
+            color: #2980b9;
+        }
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        button {
+            display: block;
+            padding: 15px;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:disabled {
+            background-color: #bdc3c7 !important;
+            cursor: not-allowed;
+        }
+        #action-btn {
+            background-color: #3498db;
+            flex: 2;
+        }
+        #action-btn:hover {
+            background-color: #2980b9;
+        }
+        .retry-btn {
+            background-color: #e67e22;
+            flex: 1;
+        }
+        .retry-btn:hover {
+            background-color: #d35400;
+        }
+        .full-width {
+            width: 100%;
+            flex: none;
+        }
+        .correct-bg {
+            background-color: #d4efdf !important;
+            border-color: #27ae60 !important;
+        }
+        .wrong-bg {
+            background-color: #fadbd8 !important;
+            border-color: #e74c3c !important;
+        }
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: none;
+            text-align: center;
+            font-size: 1.1em;
+        }
+        .feedback.success {
+            background-color: #d4efdf;
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+        .feedback.error {
+            background-color: #fadbd8;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+        #final-result {
+            text-align: center;
+            display: none;
+        }
+        #final-result h2 {
+            color: #27ae60;
+            font-size: 2em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-area">
+        <h1>Ôn Tập Lịch Sử</h1>
+        <div class="progress-text" id="progress">Câu 1 / 35</div>
+        
+        <div id="question-container">
+            <div class="question-text" id="question-text">Đang tải câu hỏi...</div>
+            <ul class="options" id="options-list">
+            </ul>
+        </div>
+        
+        <div class="feedback" id="feedback"></div>
+        
+        <div class="btn-group">
+            <button id="action-btn" onclick="handleAction()">Kiểm tra</button>
+            <button class="retry-btn" onclick="resetQuiz()">Làm lại</button>
+        </div>
+    </div>
+
+    <div id="final-result">
+        <h1>Hoàn Thành Bài Tập!</h1>
+        <h2 id="score-text">Bạn đạt 0 / 35 điểm</h2>
+        <p>Chúc mừng bạn đã hoàn thành bộ câu hỏi ôn tập.</p>
+        <button class="retry-btn full-width" onclick="resetQuiz()">Làm lại bài thi (Đảo câu hỏi mới)</button>
+    </div>
+</div>
+
+<script>
+    const originalQuestions = [
+        { q: "Câu 1: “Một xin rửa sạch nước thù / Hai xin đem lại nghiệp xưa họ Hùng / Ba kẻo oan ức lòng chồng / Bốn xin vẻn vẹn sở công lênh này”. Bốn câu thơ trên trích trong “Thiên Nam Ngữ Lục” – áng sử ca dân gian thế kỉ XVII nói về cuộc khởi nghĩa nào trong thời kì Bắc thuộc?", options: ["A. Khúc Thừa Dụ", "B. Lý Bí", "C. Hai Bà Trưng", "D. Phùng Hưng"], ans: 2 },
+        { q: "Câu 2: “Tôi chỉ muốn cưỡi cơn gió mạnh, đạp luồng sóng dữ, chém cá kình ở biển Đông, đánh đuổi quân Ngô, giành lại giang san, cởi ách nô lệ, há chịu cúi đầu làm tì thiếp cho người ta!”. Câu nói trên là của nhân vật nào sau đây?", options: ["A. Bà Triệu (Triệu Thị Trinh)", "B. Bà Trưng Trắc", "C. Nữ tướng Bùi Thị Xuân", "D. Công chúa Lê Ngọc Hân"], ans: 0 },
+        { q: "Câu 3: Khởi nghĩa Lam Sơn (1418-1427) diễn ra trong bối cảnh nào sau đây?", options: ["A. Đại Việt bị nhà Nguyên cai trị.", "B. Đại Việt bị nhà Minh đô hộ.", "C. Đại Việt bị chia cắt làm hai Đàng.", "D. Đại Việt có độc lập, chủ quyền."], ans: 1 },
+        { q: "Câu 4: Sau khi lên ngôi và lập ra nhà Hồ, Hồ Quý Ly đã", options: ["A. tổ chức kháng chiến chống quân Xiêm.", "B. tạo ra cục diện chiến tranh Nam-Bắc triều.", "C. mở rộng lãnh thổ Đại Việt về phía Nam.", "D. đã thực hiện nhiều chính sách cải cách."], ans: 3 },
+        { q: "Câu 5: Năm 1397, Hồ Quý Ly ban hành chính sách hạn điền nhằm mục đích", options: ["A. chia ruộng đất công cho nông dân nghèo.", "B. hạn chế sở hữu ruộng đất quy mô lớn của tư nhân.", "C. bảo vệ sức kéo cho sản xuất nông nghiệp.", "D. xóa bỏ tình trạng che giấu, gian dối về ruộng đất."], ans: 1 },
+        { q: "Câu 6: Dưới triều Hồ, những tôn giáo nào bị suy giảm vai trò và vị trí so với các triều đại trước?", options: ["A. Nho giáo và đạo giáo.", "B. Phật giáo và Đạo giáo.", "C. Hin-đu giáo và Hồi giáo.", "D. Đạo Thiên chúa và Phật giáo."], ans: 1 },
+        { q: "Câu 7: Mô hình tổ chức hành chính nào sau đây thuộc thời Lê sơ sau cải cách hành chính của vua Lê Thánh Tông?", options: ["A. Đạo, lộ, phủ, châu, hương, giáp, xã.", "B. Đạo thừa tuyên, phủ, huyện, châu, xã.", "C. Lộ, trấn, đạo, phủ, châu, giáp, xã.", "D. Lộ, hương, đạo, phủ, châu, huyện, xã."], ans: 1 },
+        { q: "Câu 8: Bộ luật nào dưới đây được đánh giá là có nhiều điểm mới và tiến bộ so với các bộ luật khác thời phong kiến?", options: ["A. Hình luật.", "B. Hình thư.", "C. Quốc triều hình luật.", "D. Hoàng Việt luật lệ."], ans: 2 },
+        { q: "Câu 9: Dưới thời vua Lê Thánh Tông, hệ thống quan lại được tuyển chọn chủ yếu thông qua", options: ["A. dòng dõi tôn thất.", "B. tiến cử.", "C. giáo dục – khoa cử.", "D. đề cử."], ans: 2 },
+        { q: "Câu 10: Năm 1471, ở địa phương, vua Lê Thánh Tông chia đất nước thành", options: ["A. 10 đạo thừa tuyên và phủ Trung Đô.", "B. 11 đạo thừa tuyên và phủ Trung Đô.", "C. 12 đạo thừa tuyên và phủ Trung Đô.", "D. 13 đạo thừa tuyên và phủ Trung Đô."], ans: 3 },
+        { q: "Câu 11: Để phát triển kinh tế, vua Lê Thánh Tông đã ban hành các chính sách", options: ["A. lập quan Hà đê sứ và quan quân điền.", "B. cho đào kênh máng, đắp đê “quai vạc”.", "C. lập quan Hà đê sứ và đắp đê “quai vạc”.", "D. chế độ lộc điền và chế độ quân điền."], ans: 0 },
+        { q: "Câu 12: Để tôn vinh những người đỗ đại khoa, vua Lê Thánh Tông đã", options: ["A. phong làm quan đại thần.", "B. dựng bia đá ở Văn Miếu.", "C. cấp bằng Thạc sĩ, Tiến sĩ.", "D. cử làm thầy đồ dạy học."], ans: 1 },
+        { q: "Câu 13: Bộ máy nhà nước phong kiến trung ương tập quyền của nước Đại Việt được tổ chức hoàn chỉnh dưới triều vua nào?", options: ["A. Lý Thái Tổ.", "B. Trần Thánh Tông.", "C. Lê Thái Tông.", "D. Lê Thánh Tông."], ans: 3 },
+        { q: "Câu 14: Kế sách nào sau đây của Ngô Quyền đã được quân dân nhà Trần kế thừa, vận dụng để đánh đuổi quân Nguyên xâm lược (1288)?", options: ["A. Tiên phát chế nhân.", "B. Đánh thành diệt viện.", "C. Vườn không nhà trống.", "D. Đóng cọc trên sông Bạch Đằng."], ans: 3 },
+        { q: "Câu 15: Câu nói của Trần Hưng Đạo: “...vì vua tôi đồng tâm, anh em hòa mục, cả nước nhà góp sức, giặc phải bị bắt…” khẳng định bài học nào?", options: ["A. Phát huy truyền thống trong đánh giặc, giữ nước.", "B. Kết hợp giữa truyền thống yêu nước với lao động sản xuất.", "C. Phát huy sức mạnh đại đoàn kết dân tộc.", "D. Chiến thuật bao vây tiêu diệt giặc có thể vận dụng về sau."], ans: 2 },
+        { q: "Câu 16: Chiến thắng Bạch Đằng của Ngô Quyền năm 938 có ý nghĩa nào sau đây với dân tộc Việt Nam?", options: ["A. Buộc quân Nam Hán phải từ bỏ mộng xâm lược nước ta.", "B. Nâng cao vị thế của nước ta trong khu vực.", "C. Mở ra thời đại độc lập, tự chủ lâu dài của dân tộc.", "D. Để lại bài học về khoan thư sức dân trong kế sách giữ nước."], ans: 2 },
+        { q: "Câu 17: Sử cũ viết: “Người Xiêm sau trận thua năm Giáp Thìn... sợ quân Tây Sơn như sợ cọp”, chứng tỏ điều gì?", options: ["A. Những tên lính Xiêm khi nhắc đến quân Tây Sơn vô cùng sợ hãi.", "B. Cách đánh giặc tài tình của quân Tây Sơn.", "C. Khẳng định uy tín và sức mạnh của phong trào Tây Sơn.", "D. Quân Xiêm không dám sang xâm lược nước ta."], ans: 2 },
+        { q: "Câu 18: “Bạch Đằng nhất trận hỏa công. Tặc binh đại phá, huyết hồng mãn giang”. Hai câu thơ trên nói đến sự kiện nào?", options: ["A. Chiến thắng trên sông Bạch Đằng năm 1288.", "B. Chiến thắng Chi Lăng – Xương Giang năm 1427.", "C. Chiến thắng Ngọc Hồi – Đống Đa năm 1789.", "D. Chiến thắng Rạch Gầm – Xoài Mút năm 1785."], ans: 0 },
+        { q: "Câu 19: Nguyên nhân quyết định dẫn đến thắng lợi của khởi nghĩa Lam Sơn (1418-1427) là", options: ["A. do tương quan lực lượng theo hướng có lợi cho nghĩa quân.", "B. quân Minh thiếu quyết tâm, thiếu lương thực, vũ khí chiến đấu.", "C. nghĩa quân có ý thức kỷ luật cao, lực lượng đông, vũ khí tốt.", "D. nhân dân Việt Nam có lòng yêu nước, quyết tâm đuổi giặc."], ans: 3 },
+        { q: "Câu 20: Một trong những điểm khác biệt của cuộc khởi nghĩa Lam Sơn so với cuộc kháng chiến chống quân Tống (1075 - 1077) là", options: ["A. diễn ra qua hai giai đoạn.", "B. diễn ra khi đất nước đã mất độc lập.", "C. được đông đảo nhân dân tham gia.", "D. có sự tham gia của nhiều tướng giỏi."], ans: 1 },
+        { q: "Câu 21: Đặc điểm nổi bật nhất trong các cuộc khởi nghĩa giành độc lập của nhân dân Việt Nam thời kì Bắc thuộc là", options: ["A. không có người lãnh đạo.", "B. diễn ra liên tục và mạnh mẽ.", "C. kết quả đều giành thắng lợi.", "D. chỉ có nhân dân tham gia đấu tranh."], ans: 1 },
+        { q: "Câu 22: Trong tác phẩm “Bình Ngô đại cáo”, Nguyễn Trãi viết: “Cha con bốn cõi một nhà... Tướng sĩ một lòng phụ tử, hòa nước sông chén rượu ngọt ngào”. Điều đó thể hiện truyền thống nào?", options: ["A. Truyền thống đoàn kết.", "B. Truyền thống yêu nước.", "C. Truyền thống hiếu học.", "D. Truyền thống hiếu thảo."], ans: 0 },
+        { q: "Câu 23: Nghệ thuật quân sự nào dưới đây trong kháng chiến chống quân xâm lược Tống thời Lý được kế thừa và phát huy trong cuộc khởi nghĩa Lam Sơn?", options: ["A. Kế sách “tiên phát chế nhân”.", "B. Chủ động kết thúc chiến tranh.", "C. Kế sách “thanh dã” (Vườn không nhà trống).", "D. Đánh nhanh thắng nhanh."], ans: 2 },
+        { q: "Câu 24: Các cuộc khởi nghĩa chống Bắc thuộc, khởi nghĩa Lam Sơn, phong trào Tây Sơn giành được thắng lợi đều có nguyên nhân chủ quan chung là", options: ["A. tinh thần yêu nước, đoàn kết của nhân dân.", "B. sự mất đoàn kết trong nội bộ kẻ xâm lược.", "C. địa hình phức tạp, khí hậu khắc nghiệt.", "D. có vũ khí hiện đại, quân đội đông đảo."], ans: 0 },
+        { q: "Câu 25: Nội dung nào sau đây phản ánh rõ nét tính đại chúng trong cải cách giáo dục của Hồ Quý Ly cuối thế kỉ XIV đầu thế kỉ XV?", options: ["A. Dạy văn chương chữ Nôm cho phi tần, cung nữ.", "B. Chú trọng tổ chức các kì thi, lấy đỗ gần 200 người.", "C. Mở trường học ở các lộ, phủ, châu, cử các quan trông coi.", "D. Sửa đổi chế độ thi cử, thêm kì thi viết chữ và làm toán."], ans: 2 },
+        { q: "Câu 26: Cải cách của Hồ Quý Ly cuối thế kỉ XIV đầu thế kỉ XV có điểm tiến bộ nào sau đây?", options: ["A. Nho giáo trở thành tư tưởng chủ đạo trong xã hội.", "B. Nền giáo dục, khoa cử từng bước phát triển.", "C. Thể hiện tinh thần dân tộc, ý thức tự cường.", "D. Xác lập thể chế quân chủ trung ương tập quyền."], ans: 2 },
+        { q: "Câu 27: Bài học quan trọng nhất có thể rút ra từ sự thất bại của Hồ Quý Ly và nhà Hồ trong công cuộc xây dựng và bảo vệ Tổ quốc hiện nay là gì?", options: ["A. Tập hợp sức mạnh đoàn kết toàn dân tộc, sự ủng hộ của nhân dân.", "B. Xây dựng lực lượng quân đội thường trực hùng mạnh sẵn sàng chiến đấu.", "C. Tăng cường huấn luyện, xây dựng nhiều công trình để phòng thủ.", "D. Đoàn kết với các nước láng giềng đặc biệt là các nước Đông Dương."], ans: 0 },
+        { q: "Câu 28: Nội dung nào sau đây không đúng về kết quả cuộc cải cách của Hồ Quý Ly cuối thế kỉ XIV - đầu thế kỉ XV?", options: ["A. Góp phần nâng cao tiềm lực quốc phòng.", "B. Giúp nông dân có thêm ruộng đất để sản xuất.", "C. Văn hoá dân tộc, nhất là chữ Nôm được đề cao.", "D. Giữ vững nền độc lập dài lâu cho dân tộc."], ans: 3 },
+        { q: "Câu 29: Nội dung nào sau đây phản ánh đúng về nhận định: “Hồ Quý Ly là một nhà cải cách lớn, kiên quyết và táo bạo”?", options: ["A. Thực hiện cuộc cải cách trên nhiều lĩnh vực, phần nào đáp ứng được yêu cầu lịch sử.", "B. Tiến hành một số cải cách trên các lĩnh vực, chưa đáp ứng được yêu cầu lịch sử.", "C. Tiến hành cải cách, dù chưa đưa đất nước thoát khỏi khủng hoảng nhưng giữ được độc lập.", "D. Tiến hành cải cách nhưng chưa đưa đất nước thoát khỏi khủng hoảng và không giữ được độc lập."], ans: 0 },
+        { q: "Câu 30: Nội dung nào sau đây phản ánh đúng mục đích cải cách hành chính của vua Lê Thánh Tông?", options: ["A. Tăng cường quyền lực của hoàng đế và củng cố bộ máy nhà nước.", "B. Giải quyết tình trạng khủng hoảng trầm trọng của đất nước bấy giờ.", "C. Biến nước ta trở thành cường quốc lớn mạnh hàng đầu trong khu vực.", "D. Tăng cường tiềm lực đất nước chuẩn bị đối phó với giặc ngoại xâm."], ans: 0 },
+        { q: "Câu 31: Nội dung nào sau đây phản ánh đúng về chức năng của lục Bộ (sáu bộ) dưới thời vua Lê Thánh Tông?", options: ["A. Cơ quan giúp việc cho lục Tự (sáu tự).", "B. Theo dõi, giám sát hoạt động của lục Khoa.", "C. Cơ quan cao cấp chủ chốt trong triều đình.", "D. Phụ trách hoạt động quân sự của nhà nước."], ans: 2 },
+        { q: "Câu 32: Nội dung nào sau đây phản ánh đúng về cuộc cải cách dưới triều vua Lê Thánh Tông?", options: ["A. Có tính kế thừa từ trung ương đến địa phương.", "B. Có sự nối tiếp từ trung ương đến địa phương.", "C. Có tính liên thông từ trung ương đến địa phương.", "D. Có tính đồng bộ từ trung ương đến địa phương."], ans: 3 },
+        { q: "Câu 33: Điểm tương đồng về quan điểm xây dựng đội ngũ quan lại trong bộ máy nhà nước thời vua Lê Thánh Tông so với công tác xây dựng cán bộ của Đảng và Nhà nước ta hiện nay là", options: ["A. có năng lực và phẩm chất tốt.", "B. có năng lực, xuất thân dòng tộc.", "C. ưu tiên tuyển chọn con em quan lại.", "D. chỉ chú trọng con cháu người có công."], ans: 0 },
+        { q: "Câu 34: Cuộc cải cách hành chính của vua Lê Thánh Tông đã khắc phục được hạn chế nào trong bộ máy nhà nước?", options: ["A. Tranh giành địa vị của các hoàng tử.", "B. Sự cấu kết của các chức quan đại thần.", "C. Bóc lột nông dân của quan địa phương.", "D. Sự chuyên quyền và nguy cơ cát cứ."], ans: 3 },
+        { q: "Câu 35: Mô hình quân chủ chuyên chế thời Lê sơ đã ảnh hưởng như thế nào đến các nhà nước phong kiến ở Việt Nam ở giai đoạn sau?", options: ["A. Mô hình thử nghiệm cho các triều đại phong kiến.", "B. Trở thành khuôn mẫu cho các triều đại về sau.", "C. Đặt nền móng cho sự hình thành chế độ phong kiến.", "D. Hình mẫu thí điểm cho các triều đại phong kiến."], ans: 1 }
+    ];
+
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswering = true; 
+    let selectedOptionValue = null; 
+
+    const progressEl = document.getElementById('progress');
+    const questionTextEl = document.getElementById('question-text');
+    const optionsListEl = document.getElementById('options-list');
+    const feedbackEl = document.getElementById('feedback');
+    const actionBtn = document.getElementById('action-btn');
+
+    // Hàm xử lý trộn câu hỏi VÀ trộn đáp án
+    function processAndShuffleQuestions(qs) {
+        let newQs = [...qs];
+        
+        // 1. Trộn thứ tự các câu hỏi
+        for (let i = newQs.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [newQs[i], newQs[j]] = [newQs[j], newQs[i]];
+        }
+        
+        // 2. Trộn thứ tự đáp án bên trong mỗi câu hỏi
+        newQs = newQs.map(q => {
+            // Tạo mảng đối tượng lưu nội dung và cờ báo đúng/sai
+            let mappedOptions = q.options.map((opt, i) => {
+                // Xóa bỏ các ký tự "A. ", "B. " bị dính cứng trong text cũ
+                let cleanText = opt.replace(/^[A-D]\.\s*/, '');
+                return { text: cleanText, isCorrect: (i === q.ans) };
+            });
+
+            // Trộn mảng đáp án này
+            for (let i = mappedOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [mappedOptions[i], mappedOptions[j]] = [mappedOptions[j], mappedOptions[i]];
+            }
+
+            // Gán lại mảng mới vào câu hỏi và tìm lại index của câu trả lời đúng
+            return {
+                q: q.q,
+                options: mappedOptions.map(m => m.text),
+                ans: mappedOptions.findIndex(m => m.isCorrect)
+            };
+        });
+
+        return newQs;
+    }
+
+    // --- CÁC HÀM XỬ LÝ LƯU TIẾN TRÌNH (LOCAL STORAGE) ---
+    // Đổi key thành history_quiz_state_v2 để không đụng độ phiên bản cũ
+    function saveState() {
+        const state = {
+            questions: questions,
+            currentIndex: currentIndex,
+            score: score,
+            isAnswering: isAnswering,
+            selectedOptionValue: selectedOptionValue
+        };
+        localStorage.setItem('history_quiz_state_v2', JSON.stringify(state));
+    }
+
+    function loadState() {
+        const saved = localStorage.getItem('history_quiz_state_v2');
+        if (saved) {
+            const state = JSON.parse(saved);
+            questions = state.questions;
+            currentIndex = state.currentIndex;
+            score = state.score;
+            isAnswering = state.isAnswering;
+            selectedOptionValue = state.selectedOptionValue;
+            return true;
+        }
+        return false;
+    }
+
+    function resetQuiz() {
+        if (confirm("Bạn có chắc chắn muốn làm lại từ đầu? Tiến trình hiện tại sẽ bị xóa.")) {
+            localStorage.removeItem('history_quiz_state_v2');
+            location.reload();
+        }
+    }
+    // -----------------------------------------------------
+
+    function renderUI() {
+        if (currentIndex >= questions.length) {
+            showFinalResult();
+            return;
+        }
+
+        const q = questions[currentIndex];
+        progressEl.innerText = `Câu ${currentIndex + 1} / ${questions.length}`;
+        
+        // Xóa cụm "Câu 1:", "Câu 2:" bị dính cứng trong đề bài cũ
+        const cleanQuestionText = q.q.replace(/^Câu \d+:\s*/, '');
+        questionTextEl.innerText = `Câu ${currentIndex + 1}: ${cleanQuestionText}`;
+        
+        optionsListEl.innerHTML = '';
+        q.options.forEach((opt, index) => {
+            // Tự động tạo chữ A, B, C, D động dựa theo thứ tự
+            const letter = String.fromCharCode(65 + index); // 65 là mã ASCII của chữ 'A'
+            
+            const li = document.createElement('li');
+            li.id = `li-opt-${index}`;
+            li.innerHTML = `
+                <label>
+                    <input type="radio" name="option" value="${index}">
+                    <span><span class="option-letter">${letter}.</span>${opt}</span>
+                </label>
+            `;
+            optionsListEl.appendChild(li);
+        });
+
+        if (!isAnswering) {
+            restoreAnsweredState(q.ans);
+        } else {
+            feedbackEl.style.display = 'none';
+            feedbackEl.className = 'feedback';
+            actionBtn.innerText = 'Kiểm tra';
+        }
+    }
+
+    function restoreAnsweredState(correctVal) {
+        const radios = document.querySelectorAll('input[name="option"]');
+        radios.forEach(radio => {
+            radio.disabled = true;
+            radio.parentElement.style.cursor = 'not-allowed';
+        });
+
+        document.getElementById(`li-opt-${correctVal}`).classList.add('correct-bg');
+
+        if (selectedOptionValue !== null) {
+            const selectedRadio = document.querySelector(`input[value="${selectedOptionValue}"]`);
+            if (selectedRadio) selectedRadio.checked = true;
+
+            if (selectedOptionValue === correctVal) {
+                feedbackEl.innerText = "Chính xác!";
+                feedbackEl.classList.add('success');
+            } else {
+                // Lấy lại nhãn chữ (A, B, C, D) của đáp án đúng để báo lỗi
+                const correctLetter = String.fromCharCode(65 + correctVal);
+                document.getElementById(`li-opt-${selectedOptionValue}`).classList.add('wrong-bg');
+                feedbackEl.innerText = `Sai rồi! Đáp án đúng là: ${correctLetter}. ${questions[currentIndex].options[correctVal]}`;
+                feedbackEl.classList.add('error');
+            }
+            feedbackEl.style.display = 'block';
+        }
+
+        if (currentIndex === questions.length - 1) {
+            actionBtn.innerText = 'Xem kết quả cuối cùng';
+        } else {
+            actionBtn.innerText = 'Câu tiếp theo';
+        }
+    }
+
+    function loadQuestion() {
+        isAnswering = true;
+        selectedOptionValue = null;
+        saveState(); 
+        renderUI();
+    }
+
+    function handleAction() {
+        if (isAnswering) {
+            checkAnswer();
+        } else {
+            nextQuestion();
+        }
+    }
+
+    function checkAnswer() {
+        const selectedOption = document.querySelector('input[name="option"]:checked');
+        
+        if (!selectedOption) {
+            alert("Vui lòng chọn một đáp án trước khi kiểm tra!");
+            return;
+        }
+
+        selectedOptionValue = parseInt(selectedOption.value);
+        const correctVal = questions[currentIndex].ans;
+
+        if (selectedOptionValue === correctVal) {
+            score++;
+        }
+
+        isAnswering = false;
+        saveState(); 
+        renderUI();  
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        saveState(); 
+
+        if (currentIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showFinalResult();
+        }
+    }
+
+    function showFinalResult() {
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('final-result').style.display = 'block';
+        document.getElementById('score-text').innerText = `Bạn đạt ${score} / ${questions.length} điểm`;
+    }
+
+    window.onload = function() {
+        if (loadState()) {
+            renderUI();
+        } else {
+            // Chạy bộ lọc và trộn hoàn toàn mới nếu chưa có dữ liệu lưu
+            questions = processAndShuffleQuestions(originalQuestions);
+            loadQuestion();
+        }
+    };
+</script>
+
+</body>
+</html>
